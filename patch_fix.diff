@@ -1,0 +1,27 @@
+--- src/cinematography_tools/predict.py
++++ src/cinematography_tools/predict.py
+@@ -122,6 +122,23 @@
+     for idx, file in enumerate(files):
+         print(f"Processing image {idx + 1}/{len(files)}...")
+
++        if isinstance(file, (Path, str)):
++            img = Image.open(str(file)).convert("RGB")
++        else:
++            img = file.convert("RGB")
++
++        tensor = tfms(img).unsqueeze(0).to(device)
++
++        with torch.no_grad():
++            logits = model(tensor)
++            probs = torch.nn.functional.softmax(logits, dim=1).squeeze(0).cpu().numpy()
++
++        all_preds = [(SHOT_TYPES[i], float(probs[i]) * 100) for i in range(len(SHOT_TYPES))]
++        best = max(all_preds, key=lambda p: (p[1], -HIERARCHY_MAP.get(p[0], 999)))
++
++        result = {
++            "shot_type": best[0],
++            "confidence": best[1],
++        }
++
+         results.append({
+             "shot-type": result["shot_type"],

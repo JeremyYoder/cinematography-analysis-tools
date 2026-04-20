@@ -121,10 +121,34 @@ def predict_batch(
 
     print(f"Found {len(files)} images to process.")
 
+    # ⚡ Bolt: optimized inference loop by hoisting device resolution and transform initialization
+    from .transforms import get_inference_transforms
+    device = next(model.parameters()).device
+    tfms = get_inference_transforms()
+
     results = []
     for idx, file in enumerate(files):
         print(f"Processing image {idx + 1}/{len(files)}...")
-        result = predict_image(model, file)
+
+        if isinstance(file, (Path, str)):
+            img = Image.open(str(file)).convert("RGB")
+        else:
+            img = file.convert("RGB")
+
+        tensor = tfms(img).unsqueeze(0).to(device)
+
+        with torch.no_grad():
+            logits = model(tensor)
+            probs = torch.nn.functional.softmax(logits, dim=1).squeeze(0).cpu().numpy()
+
+        all_preds = [(SHOT_TYPES[i], float(probs[i]) * 100) for i in range(len(SHOT_TYPES))]
+        best = max(all_preds, key=lambda p: (p[1], -HIERARCHY_MAP.get(p[0], 999)))
+
+        result = {
+            "shot_type": best[0],
+            "confidence": best[1],
+        }
+
         results.append({
             "shot-type": result["shot_type"],
             "prediction": result["confidence"],

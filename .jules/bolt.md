@@ -1,0 +1,6 @@
+## 2024-04-20 - [Avoid dictionary get inside max loop]
+**Learning:** When performing prediction operations that resolve a max value with custom tie-breaking based on a category hierarchy, using `.get()` in the key function of `max()` over a list of items is a measurable performance bottleneck. Repeatedly resolving a static dictionary entry across iterations adds overhead.
+**Action:** Always precalculate fallback hierarchy values into an indexable array and use `max()` with index-based comparison (e.g., `max(range(len(classes)), key=lambda i: (probs[i], precalculated_hierarchy[i]))`) to optimize the execution while maintaining deterministic results.
+## 2024-04-20 - [Avoid optimizing small categorical dicts in max]
+**Learning:** Do not attempt to optimize custom tie-breaking logic in `max()` functions by replacing dictionary `.get()` calls with pre-calculated array lookups for small categorical lists (e.g., 5 elements). In the context of heavy operations like PyTorch inference, this is considered a banned micro-optimization with zero measurable impact in production.
+**Action:** Focus performance optimizations on hoisting heavy invariant operations (like device resolution or transform initialization) outside of inference loops, and avoid micro-optimizations that degrade code readability without yielding statistically significant real-world improvements.
