@@ -7,6 +7,7 @@ Exposes REST API endpoints for predicting shot types and extracting color palett
 from __future__ import annotations
 
 import io
+import logging
 from fastapi import FastAPI, File, UploadFile, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image
@@ -50,6 +51,11 @@ async def api_predict_image(file: UploadFile = File(...)):
     if not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="File must be an image.")
 
+    # Prevent DoS attacks by enforcing a file size limit
+    MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
+    if file.size is None or file.size > MAX_FILE_SIZE:
+        raise HTTPException(status_code=413, detail="File too large (max 10MB).")
+
     try:
         contents = await file.read()
         img = Image.open(io.BytesIO(contents)).convert("RGB")
@@ -58,7 +64,8 @@ async def api_predict_image(file: UploadFile = File(...)):
         return result
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        logging.error(f"Image prediction failed: {str(e)}")
+        raise HTTPException(status_code=500, detail="Internal server error during image prediction.")
 
 
 @app.post("/predict/colors")
@@ -66,6 +73,11 @@ async def api_extract_colors(colors: int = 5, file: UploadFile = File(...)):
     """Extract a dominant CIELAB Color Palette from an image in-memory."""
     if not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="File must be an image.")
+
+    # Prevent DoS attacks by enforcing a file size limit
+    MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
+    if file.size is None or file.size > MAX_FILE_SIZE:
+        raise HTTPException(status_code=413, detail="File too large (max 10MB).")
 
     try:
         contents = await file.read()
@@ -75,7 +87,8 @@ async def api_extract_colors(colors: int = 5, file: UploadFile = File(...)):
         return {"file": "api-upload", "palette": palette}
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        logging.error(f"Color extraction failed: {str(e)}")
+        raise HTTPException(status_code=500, detail="Internal server error during color extraction.")
 
 
 def serve(host: str = "127.0.0.1", port: int = 8000):
