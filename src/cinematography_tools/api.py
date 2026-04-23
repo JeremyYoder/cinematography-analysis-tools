@@ -31,6 +31,7 @@ app.add_middleware(
 
 # Global model instance
 model = None
+MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
 
 @app.on_event("startup")
 async def startup_event():
@@ -50,6 +51,9 @@ async def api_predict_image(file: UploadFile = File(...)):
     if not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="File must be an image.")
 
+    if file.size is None or file.size > MAX_FILE_SIZE:
+        raise HTTPException(status_code=413, detail="File too large. Maximum size is 10MB.")
+
     try:
         contents = await file.read()
         img = Image.open(io.BytesIO(contents)).convert("RGB")
@@ -57,8 +61,8 @@ async def api_predict_image(file: UploadFile = File(...)):
         result = predict_image(model, img)
         return result
 
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        raise HTTPException(status_code=500, detail="Internal server error processing image.")
 
 
 @app.post("/predict/colors")
@@ -67,6 +71,9 @@ async def api_extract_colors(colors: int = 5, file: UploadFile = File(...)):
     if not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="File must be an image.")
 
+    if file.size is None or file.size > MAX_FILE_SIZE:
+        raise HTTPException(status_code=413, detail="File too large. Maximum size is 10MB.")
+
     try:
         contents = await file.read()
         img = Image.open(io.BytesIO(contents)).convert("RGB")
@@ -74,8 +81,8 @@ async def api_extract_colors(colors: int = 5, file: UploadFile = File(...)):
         palette = extract_palette(img, n_colors=colors)
         return {"file": "api-upload", "palette": palette}
 
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        raise HTTPException(status_code=500, detail="Internal server error processing image.")
 
 
 def serve(host: str = "127.0.0.1", port: int = 8000):
