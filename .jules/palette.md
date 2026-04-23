@@ -1,3 +1,6 @@
 ## 2025-04-10 - CLI Developer Experience
 **Learning:** For command-line tools processing multiple files (like `get-preds.py`), printing a raw dump of files (e.g. `print(files)`) creates poor Developer Experience and pollutes the console, especially with large datasets. Additionally, lacking progress indicators during long synchronous operations makes the process opaque.
 **Action:** Replace raw file list dumps with summary counts (`Found X images`), ensure empty states are handled gracefully with early returns, and use simple `enumerate` loops to print clear progress indicators (`Processing idx/total`).
+## 2026-04-23 - Interactive Div Elements Need Full Keyboard Support
+**Learning:** When making `<div>` elements interactive (like drag-and-drop upload cards), adding `cursor: pointer` and click handlers isn't enough. Screen readers and keyboard users require `role="button"`, `tabindex="0"`, `:focus-visible` styles, and keyboard event handlers (for 'Enter' and 'Space') to make the element fully accessible. Decorative text icons should also be hidden from screen readers using `aria-hidden="true"`.
+**Action:** Always ensure custom interactive UI elements implement full keyboard accessibility and appropriate ARIA roles before finalizing the design.
