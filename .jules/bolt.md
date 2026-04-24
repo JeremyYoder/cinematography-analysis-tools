@@ -1,0 +1,3 @@
+## 2024-04-24 - Hoisting PyTorch Invariants for Batch Processing
+**Learning:** In heavily nested operations like PyTorch inference loops (e.g., sequentially evaluating image directories), evaluating `next(model.parameters()).device` and `get_inference_transforms()` on every iteration introduces significant overhead. Attempting micro-optimizations like array lookups for tie-breaking in `max()` is banned and has zero measurable impact compared to the cost of repeated graph lookups or transform initialization.
+**Action:** Always hoist invariant operations (device resolution, transform pipeline initialization) outside the processing loop and pass them down via optional arguments to individual processing functions.
