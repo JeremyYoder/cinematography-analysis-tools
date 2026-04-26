@@ -1,0 +1,3 @@
+## 2024-04-26 - Hoisting Invariants in PyTorch Inference Loops
+**Learning:** In PyTorch applications like the shot-type classifier and API, repeatedly calling `next(model.parameters()).device` and instantiating `get_inference_transforms()` inside tight loops (like video streaming or bulk directory batching) creates measurable performance overhead.
+**Action:** Always hoist invariant operations—such as device resolution and transform pipeline initializations—outside of processing loops or into global contexts during startup (e.g. FastAPI `@app.on_event("startup")`) to maximize inference throughput.
