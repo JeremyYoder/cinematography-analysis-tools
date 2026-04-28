@@ -1,3 +1,6 @@
 ## 2025-04-10 - CLI Developer Experience
 **Learning:** For command-line tools processing multiple files (like `get-preds.py`), printing a raw dump of files (e.g. `print(files)`) creates poor Developer Experience and pollutes the console, especially with large datasets. Additionally, lacking progress indicators during long synchronous operations makes the process opaque.
 **Action:** Replace raw file list dumps with summary counts (`Found X images`), ensure empty states are handled gracefully with early returns, and use simple `enumerate` loops to print clear progress indicators (`Processing idx/total`).
+## 2026-04-28 - Native Keyboard Accessibility for Custom Drop Zones
+**Learning:** When building custom interactive UI elements like drag-and-drop zones using purely native HTML/JS/CSS without modern frameworks, `<div>` tags completely lack built-in accessibility. They require manual addition of `role="button"`, `tabindex="0"`, `keydown` listeners for 'Enter' and 'Space' (with `e.preventDefault()`), and `:focus-visible` outlines. Visual verification using headless browsers is essential because standard unit tests do not render or validate focus outlines.
+**Action:** Always test custom interactive elements with keyboard navigation and use Playwright to capture screenshots of `:focus-visible` states to prove accessibility compliance.
