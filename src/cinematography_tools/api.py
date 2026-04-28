@@ -7,7 +7,7 @@ Exposes REST API endpoints for predicting shot types and extracting color palett
 from __future__ import annotations
 
 import io
-from fastapi import FastAPI, File, UploadFile, HTTPException
+from fastapi import FastAPI, File, UploadFile, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image
 
@@ -29,6 +29,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Constants
+MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
+
 # Global model instance
 model = None
 
@@ -49,6 +52,8 @@ async def api_predict_image(file: UploadFile = File(...)):
     """Predict the cinematic shot type from an uploaded image in-memory."""
     if not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="File must be an image.")
+    if file.size is None or file.size > MAX_FILE_SIZE:
+        raise HTTPException(status_code=413, detail="File size exceeds maximum allowed (10MB).")
 
     try:
         contents = await file.read()
@@ -58,14 +63,16 @@ async def api_predict_image(file: UploadFile = File(...)):
         return result
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Internal Server Error")
 
 
 @app.post("/predict/colors")
-async def api_extract_colors(colors: int = 5, file: UploadFile = File(...)):
+async def api_extract_colors(colors: int = Query(5, ge=1, le=20), file: UploadFile = File(...)):
     """Extract a dominant CIELAB Color Palette from an image in-memory."""
     if not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="File must be an image.")
+    if file.size is None or file.size > MAX_FILE_SIZE:
+        raise HTTPException(status_code=413, detail="File size exceeds maximum allowed (10MB).")
 
     try:
         contents = await file.read()
@@ -75,7 +82,7 @@ async def api_extract_colors(colors: int = 5, file: UploadFile = File(...)):
         return {"file": "api-upload", "palette": palette}
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Internal Server Error")
 
 
 def serve(host: str = "127.0.0.1", port: int = 8000):
