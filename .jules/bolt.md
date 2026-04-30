@@ -1,0 +1,3 @@
+## 2026-04-30 - Hoist Invariant PyTorch Inference Operations
+**Learning:** Constructing a torchvision transforms pipeline via `get_inference_transforms()` and resolving the device using `next(model.parameters()).device` are expensive operations that add measurable overhead when executed repeatedly inside inner loops processing thousands of video frames.
+**Action:** When implementing inference pipelines or prediction loops (especially for video analysis), always explicitly hoist device resolution and transform instantiations out of the processing loops and pass them as pre-calculated arguments.
