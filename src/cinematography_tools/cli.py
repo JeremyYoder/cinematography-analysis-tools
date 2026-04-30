@@ -73,13 +73,19 @@ def cmd_analyze_video(args):
     expected_frames = int(info["duration"] * args.sample_rate)
     palette_interval = max(1, expected_frames // 50)
 
+    from .transforms import get_inference_transforms
+    # ⚡ Bolt: Hoist expensive operations (device resolution and transform pipeline initialization)
+    # outside the processing loop to prevent unnecessary repeated allocations.
+    device = next(model.parameters()).device
+    tfms = get_inference_transforms()
+
     print("Step 1/2: In-Memory Streaming & Classification...")
     for timestamp, frame_arr in stream_frames(video_path, args.sample_rate, args.max_frames):
         # frame_arr is rgb24 numpy array. Convert to PIL for predict pipeline
         img = Image.fromarray(frame_arr)
         
         # Predict shot type
-        result = predict_image(model, img)
+        result = predict_image(model, img, device=device, tfms=tfms)
         predictions_list.append({
             "shot-type": result["shot_type"],
             "prediction": result["confidence"],
