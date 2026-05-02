@@ -101,7 +101,7 @@ def lab_to_rgb(lab: np.ndarray) -> np.ndarray:
     mask = rgb_linear > 0.0031308
     rgb = np.where(mask, 1.055 * (rgb_linear ** (1.0 / 2.4)) - 0.055, 12.92 * rgb_linear)
 
-    return np.clip(rgb * 255, 0, 255).astype(np.uint8)
+    return np.clip(np.round(rgb * 255), 0, 255).astype(np.uint8)
 
 
 def extract_palette(
