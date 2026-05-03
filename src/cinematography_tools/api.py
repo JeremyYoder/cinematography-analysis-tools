@@ -1,13 +1,13 @@
 """
 Scalable FastAPI server for cinematography-analysis-tools.
 
-Exposes REST API endpoints for predicting shot types and extracting color palettes natively.
+Exposes REST API endpoints for predicting shot types and extracting palettes.
 """
 
 from __future__ import annotations
 
 import io
-from fastapi import FastAPI, File, UploadFile, HTTPException
+from fastapi import FastAPI, File, UploadFile, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image
 
@@ -17,7 +17,7 @@ from .color import extract_palette
 
 app = FastAPI(
     title="Cinematography Analysis API",
-    description="Zero-IO REST API for Shot Type Classification and CIELAB Color Palettes",
+    description="Zero-IO REST API for Shot Classification and CIELAB Palettes",
     version="1.0.0",
 )
 
@@ -31,6 +31,7 @@ app.add_middleware(
 
 # Global model instance
 model = None
+
 
 @app.on_event("startup")
 async def startup_event():
@@ -49,33 +50,40 @@ async def api_predict_image(file: UploadFile = File(...)):
     """Predict the cinematic shot type from an uploaded image in-memory."""
     if not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="File must be an image.")
+    if file.size is None or file.size > 10 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="File too large.")
 
     try:
         contents = await file.read()
         img = Image.open(io.BytesIO(contents)).convert("RGB")
-        
+
         result = predict_image(model, img)
         return result
 
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        raise HTTPException(status_code=500, detail="Internal Server Error")
 
 
 @app.post("/predict/colors")
-async def api_extract_colors(colors: int = 5, file: UploadFile = File(...)):
+async def api_extract_colors(
+    colors: int = Query(5, ge=1, le=20),
+    file: UploadFile = File(...)
+):
     """Extract a dominant CIELAB Color Palette from an image in-memory."""
     if not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="File must be an image.")
+    if file.size is None or file.size > 10 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="File too large.")
 
     try:
         contents = await file.read()
         img = Image.open(io.BytesIO(contents)).convert("RGB")
-        
+
         palette = extract_palette(img, n_colors=colors)
         return {"file": "api-upload", "palette": palette}
 
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        raise HTTPException(status_code=500, detail="Internal Server Error")
 
 
 def serve(host: str = "127.0.0.1", port: int = 8000):
