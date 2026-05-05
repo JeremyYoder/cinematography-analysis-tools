@@ -1,0 +1,3 @@
+## 2025-02-26 - Hoist PyTorch Invariant Operations Out of Inference Loops
+**Learning:** PyTorch device resolution (`next(model.parameters()).device`) and transform pipeline initializations (`get_inference_transforms()`) cause massive per-image overhead if called repeatedly inside inference loops or API endpoints. This is specific to how PyTorch operations evaluate and how the pipeline is constructed.
+**Action:** Always hoist invariant operations outside processing loops and initialize them globally or once during startup. Pass them as optional parameters (with `is None` checks for fallback default behavior) to prediction functions to preserve performance.
