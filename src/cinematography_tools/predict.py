@@ -11,7 +11,7 @@ from __future__ import annotations
 import os
 import warnings
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Callable, Dict, List, Optional, Tuple
 
 import pandas as pd
 import torch
@@ -25,12 +25,18 @@ warnings.filterwarnings("ignore", ".*default behavior*")
 HIERARCHY_MAP = {"LS": 0, "FS": 1, "MS": 2, "CS": 3, "ECS": 4}
 
 
-def predict_image(model: torch.nn.Module, image: Path | str | Image.Image) -> Dict:
+def predict_image(
+    model: torch.nn.Module,
+    image: Path | str | Image.Image,
+    device: Optional[torch.device] = None,
+    tfms: Optional[Callable] = None,
+) -> Dict:
     """Predict the shot type of a single image using pure PyTorch."""
-    from .transforms import get_inference_transforms
-    
-    device = next(model.parameters()).device
-    tfms = get_inference_transforms()
+    if device is None:
+        device = next(model.parameters()).device
+    if tfms is None:
+        from .transforms import get_inference_transforms
+        tfms = get_inference_transforms()
     
     if isinstance(image, (Path, str)):
         img = Image.open(str(image)).convert("RGB")
@@ -56,7 +62,12 @@ def predict_image(model: torch.nn.Module, image: Path | str | Image.Image) -> Di
     }
 
 
-def predict_images_batch(model: torch.nn.Module, images: List[Image.Image]) -> List[Dict]:
+def predict_images_batch(
+    model: torch.nn.Module,
+    images: List[Image.Image],
+    device: Optional[torch.device] = None,
+    tfms: Optional[Callable] = None,
+) -> List[Dict]:
     """Predict shot types for a batch of images in parallel.
 
     This function utilizes the hardware much more effectively for video analysis
@@ -72,9 +83,11 @@ def predict_images_batch(model: torch.nn.Module, images: List[Image.Image]) -> L
     if not images:
         return []
 
-    from .transforms import get_inference_transforms
-    device = next(model.parameters()).device
-    tfms = get_inference_transforms()
+    if device is None:
+        device = next(model.parameters()).device
+    if tfms is None:
+        from .transforms import get_inference_transforms
+        tfms = get_inference_transforms()
 
     # Stack all images into a single batch tensor
     batch_tensor = torch.stack([tfms(img.convert("RGB")) for img in images]).to(device)
@@ -121,10 +134,14 @@ def predict_batch(
 
     print(f"Found {len(files)} images to process.")
 
+    from .transforms import get_inference_transforms
+    device = next(model.parameters()).device
+    tfms = get_inference_transforms()
+
     results = []
     for idx, file in enumerate(files):
         print(f"Processing image {idx + 1}/{len(files)}...")
-        result = predict_image(model, file)
+        result = predict_image(model, file, device=device, tfms=tfms)
         results.append({
             "shot-type": result["shot_type"],
             "prediction": result["confidence"],
