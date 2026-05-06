@@ -79,6 +79,13 @@ h1 {
     transform: translateY(-4px);
 }
 
+.upload-card:focus-visible {
+    outline: none;
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 3px rgba(124, 77, 255, 0.3);
+    background: rgba(124, 77, 255, 0.05);
+}
+
 .upload-card.drag-over {
     border-color: var(--accent-color);
     background: rgba(124, 77, 255, 0.1);
