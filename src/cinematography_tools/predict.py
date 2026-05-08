@@ -11,7 +11,7 @@ from __future__ import annotations
 import os
 import warnings
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple, Any
 
 import pandas as pd
 import torch
@@ -25,12 +25,27 @@ warnings.filterwarnings("ignore", ".*default behavior*")
 HIERARCHY_MAP = {"LS": 0, "FS": 1, "MS": 2, "CS": 3, "ECS": 4}
 
 
-def predict_image(model: torch.nn.Module, image: Path | str | Image.Image) -> Dict:
-    """Predict the shot type of a single image using pure PyTorch."""
+def predict_image(
+    model: torch.nn.Module,
+    image: Path | str | Image.Image,
+    device: Optional[torch.device] = None,
+    tfms: Optional[Any] = None
+) -> Dict:
+    """Predict the shot type of a single image using pure PyTorch.
+
+    Args:
+        model: PyTorch ResNet50 classifier.
+        image: Image to classify (Path, string, or PIL Image).
+        device: Optional pre-resolved device to avoid re-computation overhead.
+        tfms: Optional pre-initialized transforms to avoid re-computation overhead.
+    """
     from .transforms import get_inference_transforms
     
-    device = next(model.parameters()).device
-    tfms = get_inference_transforms()
+    if device is None:
+        device = next(model.parameters()).device
+
+    if tfms is None:
+        tfms = get_inference_transforms()
     
     if isinstance(image, (Path, str)):
         img = Image.open(str(image)).convert("RGB")
@@ -121,10 +136,14 @@ def predict_batch(
 
     print(f"Found {len(files)} images to process.")
 
+    from .transforms import get_inference_transforms
+    device = next(model.parameters()).device
+    tfms = get_inference_transforms()
+
     results = []
     for idx, file in enumerate(files):
         print(f"Processing image {idx + 1}/{len(files)}...")
-        result = predict_image(model, file)
+        result = predict_image(model, file, device=device, tfms=tfms)
         results.append({
             "shot-type": result["shot_type"],
             "prediction": result["confidence"],
