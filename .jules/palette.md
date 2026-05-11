@@ -1,3 +1,6 @@
 ## 2025-04-10 - CLI Developer Experience
 **Learning:** For command-line tools processing multiple files (like `get-preds.py`), printing a raw dump of files (e.g. `print(files)`) creates poor Developer Experience and pollutes the console, especially with large datasets. Additionally, lacking progress indicators during long synchronous operations makes the process opaque.
 **Action:** Replace raw file list dumps with summary counts (`Found X images`), ensure empty states are handled gracefully with early returns, and use simple `enumerate` loops to print clear progress indicators (`Processing idx/total`).
+## 2025-05-11 - Accessible Custom Drop Zones
+**Learning:** `<div>`-based drop zones created for file uploads are not accessible by default. They lack focus states for keyboard navigation, clear ARIA labeling for screen readers, and keyboard event handlers (Enter/Space), which prevents keyboard-only and assistive technology users from triggering the file selection dialog.
+**Action:** When creating custom interactive UI elements like drop zones, ensure they have `role="button"`, `tabindex="0"`, `:focus-visible` styles, clear `aria-label` attributes, and `keydown` event listeners mapped to 'Enter' and 'Space' keys to provide full keyboard and screen-reader accessibility. Hide purely decorative icons using `aria-hidden="true"`.
