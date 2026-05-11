@@ -16,11 +16,11 @@
         </header>
 
         <main>
-            <div class="upload-card" id="drop-zone">
+            <div class="upload-card" id="drop-zone" role="button" tabindex="0" aria-label="Upload image for shot classification">
                 <div class="loading-overlay" id="loader">
                     <div class="spinner"></div>
                 </div>
-                <span class="drop-icon">🎬</span>
+                <span class="drop-icon" aria-hidden="true">🎬</span>
                 <p>Drag & Drop a movie frame or <strong>Click to Browse</strong></p>
                 <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 1rem;">
                     ResNet-50 &bull; ONNX Runtime &bull; Zero Server Latency
