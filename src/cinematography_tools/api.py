@@ -31,12 +31,19 @@ app.add_middleware(
 
 # Global model instance
 model = None
+api_device = None
+api_tfms = None
 
 @app.on_event("startup")
 async def startup_event():
-    global model
+    global model, api_device, api_tfms
     print("Loading PyTorch model into global API context...")
     model, _ = load_model()
+
+    # Pre-initialize device and transforms to eliminate per-request overhead
+    api_device = next(model.parameters()).device
+    from .transforms import get_inference_transforms
+    api_tfms = get_inference_transforms()
 
 
 @app.get("/")
@@ -54,7 +61,7 @@ async def api_predict_image(file: UploadFile = File(...)):
         contents = await file.read()
         img = Image.open(io.BytesIO(contents)).convert("RGB")
         
-        result = predict_image(model, img)
+        result = predict_image(model, img, device=api_device, tfms=api_tfms)
         return result
 
     except Exception as e:
