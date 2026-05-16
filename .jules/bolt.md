@@ -1,0 +1,3 @@
+## 2024-05-13 - [Prediction performance optimizations]
+**Learning:** Initializing transformations (`tfms = get_inference_transforms()`) and querying the device (`device = next(model.parameters()).device`) inside `predict_image`, `predict_images_batch` inside the loop per image/batch call introduces significant overhead. It is recomputed every single time instead of passing them or resolving them once outside the loop.
+**Action:** Lift the resolution of `device` and `tfms` out of the inner loop functions into optional arguments, or resolve them once outside the batch/prediction loops to eliminate redundant computation.
