@@ -1,3 +1,7 @@
-## 2025-04-10 - CLI Developer Experience
-**Learning:** For command-line tools processing multiple files (like `get-preds.py`), printing a raw dump of files (e.g. `print(files)`) creates poor Developer Experience and pollutes the console, especially with large datasets. Additionally, lacking progress indicators during long synchronous operations makes the process opaque.
-**Action:** Replace raw file list dumps with summary counts (`Found X images`), ensure empty states are handled gracefully with early returns, and use simple `enumerate` loops to print clear progress indicators (`Processing idx/total`).
+## 2024-05-17 - Initial Learnings
+**Learning:** Initializing palette journal.
+**Action:** Ready to document critical UX insights.
+
+## 2024-05-17 - Accessible Drag and Drop Zones
+**Learning:** Custom interactive elements like a `div` used as a drag-and-drop zone acting like a button require additional accessibility features because they aren't semantic `<button>` elements. Specifically, they need a semantic `role="button"`, `tabindex="0"` for keyboard focus capability, `:focus-visible` styling for visual focus indicators, and `keydown` event listeners for 'Enter' and 'Space' to be fully accessible to keyboard and screen reader users. Also explicitly hiding purely decorative internal elements, such as icons using `aria-hidden="true"`, improves screen reader experience.
+**Action:** Whenever implementing a custom interactive element that replaces native semantic HTML (like a custom file drop zone), I will ensure keyboard navigation and screen-reader accessibility are implemented through roles, tabindex, focus styles, and keydown listeners.
