@@ -187,6 +187,9 @@ def analyze_video_ui(video_path, sample_rate, n_colors, mode_name):
 
         with timer.phase("model_load"):
             model, _ = load_model()
+            from cinematography_tools.transforms import get_inference_transforms
+            device = next(model.parameters()).device
+            tfms = get_inference_transforms()
 
         predictions_list = []
         palettes = []
@@ -207,7 +210,7 @@ def analyze_video_ui(video_path, sample_rate, n_colors, mode_name):
                     current_timestamps.append(timestamp)
 
                     if len(current_batch) >= batch_size:
-                        results = predict_images_batch(model, current_batch)
+                        results = predict_images_batch(model, current_batch, device=device, tfms=tfms)
                         for i, res in enumerate(results):
                             predictions_list.append({
                                 "shot_type": res["shot_type"],
@@ -224,7 +227,7 @@ def analyze_video_ui(video_path, sample_rate, n_colors, mode_name):
                         current_timestamps = []
 
                 if current_batch:
-                    results = predict_images_batch(model, current_batch)
+                    results = predict_images_batch(model, current_batch, device=device, tfms=tfms)
                     for i, res in enumerate(results):
                         predictions_list.append({
                             "shot_type": res["shot_type"],

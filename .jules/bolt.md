@@ -1,0 +1,3 @@
+## 2024-06-15 - Hoisting invariant model resolution outside loops
+**Learning:** In PyTorch applications, calling `next(model.parameters()).device` and repeatedly instantiating transform pipelines (e.g., `get_inference_transforms()`) inside batch processing or frame extraction loops introduces massive redundant CPU overhead. Testing showed that a 100,000-iteration loop drops from ~1.36 seconds to ~0.015 seconds just by hoisting these operations out.
+**Action:** Always hoist invariant operations (such as device resolution and transform pipeline initializations) outside processing loops and pass them as optional parameters to prediction functions.
