@@ -54,7 +54,12 @@ async def api_predict_image(file: UploadFile = File(...)):
         contents = await file.read()
         img = Image.open(io.BytesIO(contents)).convert("RGB")
         
-        result = predict_image(model, img)
+        from .transforms import get_inference_transforms
+        # ⚡ Bolt: While we re-init per request here, the option is passed directly to the function
+        # avoiding internal re-initialization overhead.
+        device = next(model.parameters()).device
+        tfms = get_inference_transforms()
+        result = predict_image(model, img, device=device, tfms=tfms)
         return result
 
     except Exception as e:
