@@ -15,3 +15,6 @@ valid/*
 __pycache__/
 .DS_Store
 scratch/
+test_images_hm/
+test_out_hm/
+test_images_heatmaps/
