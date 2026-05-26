@@ -1,3 +1,6 @@
 ## 2025-04-10 - CLI Developer Experience
 **Learning:** For command-line tools processing multiple files (like `get-preds.py`), printing a raw dump of files (e.g. `print(files)`) creates poor Developer Experience and pollutes the console, especially with large datasets. Additionally, lacking progress indicators during long synchronous operations makes the process opaque.
 **Action:** Replace raw file list dumps with summary counts (`Found X images`), ensure empty states are handled gracefully with early returns, and use simple `enumerate` loops to print clear progress indicators (`Processing idx/total`).
+## 2025-05-26 - Accessible Div-based Interactive Elements
+**Learning:** When implementing custom button-like interactive UI elements (e.g., `<div>`-based drop zones), users relying on keyboard navigation or screen readers are completely blocked if native button semantics aren't emulated.
+**Action:** Ensure keyboard and screen-reader accessibility for non-native buttons by adding `role="button"`, `tabindex="0"`, `:focus-visible` CSS outlines, and `keydown` event listeners for the 'Enter' and 'Space' keys. Additionally, use `aria-hidden="true"` to explicitly hide purely decorative internal elements.
