@@ -1,0 +1,3 @@
+## 2024-05-24 - Device Resolution and Transform Initialization Overhead
+**Learning:** PyTorch inference functions `predict_image` and `predict_images_batch` were re-resolving the device (`next(model.parameters()).device`) and initializing the torchvision transform pipeline (`get_inference_transforms()`) on every single call. In tight loops (like `predict_batch` or video analysis), this creates massive per-image overhead.
+**Action:** Always hoist invariant operations like device resolution and transform pipeline initialization outside of processing loops. Pass them as optional parameters to prediction functions.

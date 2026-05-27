@@ -64,6 +64,10 @@ def cmd_analyze_video(args):
     path_base_obj = Path(args.model_path) if args.model_path else None
     model, _ = load_model(path_base_obj)
 
+    from .transforms import get_inference_transforms
+    device = next(model.parameters()).device
+    tfms = get_inference_transforms()
+
     # Initialize storage
     predictions_list = []
     palettes = []
@@ -79,7 +83,7 @@ def cmd_analyze_video(args):
         img = Image.fromarray(frame_arr)
         
         # Predict shot type
-        result = predict_image(model, img)
+        result = predict_image(model, img, device=device, tfms=tfms)
         predictions_list.append({
             "shot-type": result["shot_type"],
             "prediction": result["confidence"],
