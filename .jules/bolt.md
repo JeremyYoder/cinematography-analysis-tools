@@ -1,0 +1,3 @@
+## 2024-05-18 - Eliminate Device Resolution and Transform Initialization inside PyTorch Inference Loop
+**Learning:** In PyTorch applications, resolving the device (`next(model.parameters()).device`) and initializing transform pipelines (`get_inference_transforms()`) are surprisingly expensive operations when placed inside the prediction loop or function (like `predict_image` or `predict_images_batch`). When processing multiple images one by one or in batches, this adds massive overhead per image.
+**Action:** Always hoist invariant operations (such as resolving the device and initializing transform pipelines) outside the processing loops. Accept them as optional parameters to prediction functions.
