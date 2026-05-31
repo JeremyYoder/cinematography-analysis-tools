@@ -1,0 +1,3 @@
+## 2024-06-25 - PyTorch Inference Batching
+**Learning:** Sequential image processing loops are highly inefficient compared to batched tensor operations (stacking inputs into an `(N, C, H, W)` tensor) in PyTorch inference workflows. Even with minimal micro-optimizations inside the loop, the sheer overhead of sequential passes limits hardware utilization.
+**Action:** When implementing PyTorch predictions on lists of data or directories, prioritize reading and transforming the inputs into a stacked batch and passing them through the model simultaneously rather than calling predict_image individually for each item.
