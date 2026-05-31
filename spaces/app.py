@@ -8,6 +8,7 @@ Deploy to HuggingFace Spaces or run locally with:
 
 import json
 import os
+import shutil
 import sys
 import tempfile
 import time
@@ -164,6 +165,7 @@ def analyze_video_ui(video_path, sample_rate, n_colors, mode_name):
     if video_path is None:
         return [None] * 4 + ["", "⚠️ Please upload a video first."]
     
+    output_dir = None
     # Apply Mode Settings
     if mode_name != "⚙️ Custom Settings":
         settings = ANALYSIS_MODES[mode_name]
@@ -172,10 +174,10 @@ def analyze_video_ui(video_path, sample_rate, n_colors, mode_name):
     else:
         stride_seconds = 5.0 # Custom default
 
-    output_dir = Path(tempfile.mkdtemp())
-    input_path = Path(video_path)
-
     try:
+        output_dir = Path(tempfile.mkdtemp())
+        input_path = Path(video_path)
+
         from cinematography_tools.video import get_video_info, stream_frames
         from cinematography_tools.model import load_model
         from cinematography_tools.predict import predict_images_batch
@@ -299,9 +301,12 @@ def analyze_video_ui(video_path, sample_rate, n_colors, mode_name):
         return fig_timeline, fig_rhythm, fig_dist, fig_scope, gamut_html, stats_html
 
     except Exception as exc:
-        import traceback
-        error_msg = f"⚠️ Analysis failed: {exc}\n{traceback.format_exc()}"
+        error_msg = f"⚠️ Analysis failed: {exc}"
         return [None] * 5 + [error_msg]
+
+    finally:
+        if output_dir is not None:
+            shutil.rmtree(output_dir, ignore_errors=True)
 
 
 def update_ui_estimate(video_path, fps, mode_name):
