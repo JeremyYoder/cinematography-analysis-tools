@@ -1,0 +1,3 @@
+## 2024-06-01 - Batched Tensor Inference Replaces Sequential Predicts
+**Learning:** Sequential image processing (`predict_image`) looping over files in `predict_batch` bottlenecked inference by executing standard CNN logic one image at a time. This underutilized GPU/CPU tensor capabilities. Additionally, convenience functions like `predict_images_batch` were already available in the module and specifically written for performance gains.
+**Action:** When performing file-based inference, replace scalar predict loops with batched functions where available (`predict_images_batch`). For future ML tasks in this repo, ensure `Image.open` and inference calls are appropriately batched over tensor arrays to maximize throughput.
