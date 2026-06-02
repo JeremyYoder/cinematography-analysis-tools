@@ -7,6 +7,7 @@ Exposes REST API endpoints for predicting shot types and extracting color palett
 from __future__ import annotations
 
 import io
+import logging
 from fastapi import FastAPI, File, UploadFile, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image
@@ -58,12 +59,15 @@ async def api_predict_image(file: UploadFile = File(...)):
         return result
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        logging.error("Prediction failed: %s", e)
+        raise HTTPException(status_code=500, detail="An internal error occurred during prediction.")
 
 
 @app.post("/predict/colors")
 async def api_extract_colors(colors: int = 5, file: UploadFile = File(...)):
     """Extract a dominant CIELAB Color Palette from an image in-memory."""
+    if not (1 <= colors <= 50):
+        raise HTTPException(status_code=400, detail="Colors must be between 1 and 50.")
     if not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="File must be an image.")
 
@@ -75,7 +79,8 @@ async def api_extract_colors(colors: int = 5, file: UploadFile = File(...)):
         return {"file": "api-upload", "palette": palette}
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        logging.error("Color extraction failed: %s", e)
+        raise HTTPException(status_code=500, detail="An internal error occurred during color extraction.")
 
 
 def serve(host: str = "127.0.0.1", port: int = 8000):
