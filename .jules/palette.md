@@ -1,3 +1,5 @@
 ## 2025-04-10 - CLI Developer Experience
 **Learning:** For command-line tools processing multiple files (like `get-preds.py`), printing a raw dump of files (e.g. `print(files)`) creates poor Developer Experience and pollutes the console, especially with large datasets. Additionally, lacking progress indicators during long synchronous operations makes the process opaque.
-**Action:** Replace raw file list dumps with summary counts (`Found X images`), ensure empty states are handled gracefully with early returns, and use simple `enumerate` loops to print clear progress indicators (`Processing idx/total`).
+**Action:** Replace raw file list dumps with summary counts (`Found X images`), ensure empty states are handled gracefully with early returns, and use simple `enumerate` loops to print clear progress indicators (`Processing idx/total`).## 2026-06-04 - Keyboard Accessible Drag-and-Drop Zones
+**Learning:** Custom interactive elements (like div-based drag-and-drop zones) require explicit tabindex, role, keydown listeners, and focus styles to be fully accessible to keyboard and screen-reader users.
+**Action:** Always ensure full keyboard accessibility by explicitly adding tabindex='0', appropriate semantic role attributes, keydown event listeners mapped to 'Enter' and 'Space' keys (with e.preventDefault() for Space), and distinct :focus-visible CSS styling.
