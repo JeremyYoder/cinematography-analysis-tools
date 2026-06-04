@@ -84,6 +84,13 @@ h1 {
     background: rgba(124, 77, 255, 0.1);
 }
 
+.upload-card:focus-visible {
+    outline: none;
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 2px rgba(124, 77, 255, 0.5);
+    background: rgba(124, 77, 255, 0.05);
+}
+
 .drop-icon {
     font-size: 3rem;
     margin-bottom: 1.5rem;
