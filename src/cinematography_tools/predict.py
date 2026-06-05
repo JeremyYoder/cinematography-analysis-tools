@@ -100,6 +100,7 @@ def predict_batch(
     image_dir: Path,
     output_path: Optional[Path] = None,
     recursive: bool = True,
+    batch_size: int = 32,
 ) -> pd.DataFrame:
     """Predict shot types for all images in a directory.
 
@@ -108,6 +109,7 @@ def predict_batch(
         image_dir: Directory containing images.
         output_path: Optional path to save predictions CSV.
         recursive: Search subdirectories recursively.
+        batch_size: Number of images to process in parallel.
 
     Returns:
         DataFrame with columns: shot-type, prediction, shot.
@@ -122,14 +124,23 @@ def predict_batch(
     print(f"Found {len(files)} images to process.")
 
     results = []
-    for idx, file in enumerate(files):
-        print(f"Processing image {idx + 1}/{len(files)}...")
-        result = predict_image(model, file)
-        results.append({
-            "shot-type": result["shot_type"],
-            "prediction": result["confidence"],
-            "shot": str(file.relative_to(image_dir)),
-        })
+    for i in range(0, len(files), batch_size):
+        batch_files = files[i:i+batch_size]
+        print(f"Processing images {i + 1}-{i + len(batch_files)}/{len(files)}...")
+
+        # Open and load images
+        images = [Image.open(str(f)).convert("RGB") for f in batch_files]
+
+        # Predict batch
+        batch_results = predict_images_batch(model, images)
+
+        # Collate results
+        for f, res in zip(batch_files, batch_results):
+            results.append({
+                "shot-type": res["shot_type"],
+                "prediction": res["confidence"],
+                "shot": str(f.relative_to(image_dir)),
+            })
 
     df = pd.DataFrame(results)
 

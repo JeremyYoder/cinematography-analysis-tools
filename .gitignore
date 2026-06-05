@@ -1,17 +1,5 @@
-test.ipynb
-__pycache__/
-.ipynb_checkpoints/
-.DS_Store
-*~
-
-models/*
-train/*
-valid/*
-
-# Python & Environment
-.venv/
-.venv_native/
-*.egg-info/
-__pycache__/
-.DS_Store
-scratch/
+# Exclude dummy images
+dummy_imgs/
+test_batch.py
+test_perf.py
+out.txt
