@@ -7,6 +7,8 @@ Exposes REST API endpoints for predicting shot types and extracting color palett
 from __future__ import annotations
 
 import io
+import os
+import logging
 from fastapi import FastAPI, File, UploadFile, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image
@@ -22,10 +24,12 @@ app = FastAPI(
 )
 
 # Allow CORS for external web dashboards (e.g. Adobe Premiere extensions)
+# 🛡️ Sentinel: Secure CORS configuration preventing arbitrary origin access
+_allowed_origins = os.environ.get("CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
+    allow_origins=[origin.strip() for origin in _allowed_origins if origin.strip()],
+    allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
 
@@ -58,7 +62,8 @@ async def api_predict_image(file: UploadFile = File(...)):
         return result
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        logging.error("Internal Server Error in /predict/image: %s", str(e))
+        raise HTTPException(status_code=500, detail="Internal server error occurred.")
 
 
 @app.post("/predict/colors")
@@ -75,7 +80,8 @@ async def api_extract_colors(colors: int = 5, file: UploadFile = File(...)):
         return {"file": "api-upload", "palette": palette}
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        logging.error("Internal Server Error in /predict/colors: %s", str(e))
+        raise HTTPException(status_code=500, detail="Internal server error occurred.")
 
 
 def serve(host: str = "127.0.0.1", port: int = 8000):
