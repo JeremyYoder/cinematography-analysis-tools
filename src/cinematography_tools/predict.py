@@ -100,14 +100,16 @@ def predict_batch(
     image_dir: Path,
     output_path: Optional[Path] = None,
     recursive: bool = True,
+    batch_size: int = 32,
 ) -> pd.DataFrame:
-    """Predict shot types for all images in a directory.
+    """Predict shot types for all images in a directory using batched operations.
 
     Args:
         model: PyTorch ResNet50 classifier.
         image_dir: Directory containing images.
         output_path: Optional path to save predictions CSV.
         recursive: Search subdirectories recursively.
+        batch_size: Number of images to process simultaneously.
 
     Returns:
         DataFrame with columns: shot-type, prediction, shot.
@@ -122,14 +124,20 @@ def predict_batch(
     print(f"Found {len(files)} images to process.")
 
     results = []
-    for idx, file in enumerate(files):
-        print(f"Processing image {idx + 1}/{len(files)}...")
-        result = predict_image(model, file)
-        results.append({
-            "shot-type": result["shot_type"],
-            "prediction": result["confidence"],
-            "shot": str(file.relative_to(image_dir)),
-        })
+    for i in range(0, len(files), batch_size):
+        batch_files = files[i:i + batch_size]
+        print(f"Processing batch {i // batch_size + 1}/{(len(files) + batch_size - 1) // batch_size}...")
+
+        # Load images and run batched prediction
+        batch_images = [Image.open(str(f)).convert("RGB") for f in batch_files]
+        batch_results = predict_images_batch(model, batch_images)
+
+        for file, result in zip(batch_files, batch_results):
+            results.append({
+                "shot-type": result["shot_type"],
+                "prediction": result["confidence"],
+                "shot": str(file.relative_to(image_dir)),
+            })
 
     df = pd.DataFrame(results)
 
