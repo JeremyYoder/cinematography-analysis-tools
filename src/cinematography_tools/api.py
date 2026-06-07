@@ -7,6 +7,7 @@ Exposes REST API endpoints for predicting shot types and extracting color palett
 from __future__ import annotations
 
 import io
+import os
 from fastapi import FastAPI, File, UploadFile, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image
@@ -21,10 +22,12 @@ app = FastAPI(
     version="1.0.0",
 )
 
-# Allow CORS for external web dashboards (e.g. Adobe Premiere extensions)
+# Allow CORS for external web dashboards safely
+# Configure via ALLOWED_ORIGINS environment variable (comma-separated), default to localhost
+allowed_origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:8000,http://127.0.0.1:8000").split(",")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[origin.strip() for origin in allowed_origins if origin.strip()],
     allow_methods=["*"],
     allow_headers=["*"],
 )
