@@ -1,0 +1,3 @@
+## 2023-10-25 - Pure PyTorch Sequential Image Inference Bottleneck
+**Learning:** When performing directory-wide image inference in PyTorch (e.g. iterating over files and running prediction one-by-one with `img.unsqueeze(0)`), the sequential IO and model-call overhead becomes a massive bottleneck on the CPU, severely underutilizing computational power.
+**Action:** Always refactor sequential single-image loops into `torch.stack()`-based batched operations. Loading images in memory up to a chunk/batch size (like 8 or 16) and processing the tensor block at once dramatically reduces model-call overhead and speeds up the entire directory processing loop.
