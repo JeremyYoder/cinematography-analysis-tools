@@ -1,3 +1,6 @@
 ## 2025-04-10 - CLI Developer Experience
 **Learning:** For command-line tools processing multiple files (like `get-preds.py`), printing a raw dump of files (e.g. `print(files)`) creates poor Developer Experience and pollutes the console, especially with large datasets. Additionally, lacking progress indicators during long synchronous operations makes the process opaque.
 **Action:** Replace raw file list dumps with summary counts (`Found X images`), ensure empty states are handled gracefully with early returns, and use simple `enumerate` loops to print clear progress indicators (`Processing idx/total`).
+## 2026-06-10 - Keyboard Accessibility for Div-based Controls
+**Learning:** When implementing custom interactive elements (like a `div` acting as a drop zone or button) for keyboard accessibility, it's not enough to map 'Enter' and 'Space' to trigger a click. You must explicitly catch the 'keydown' event and use `e.preventDefault()` on the 'Space' key, otherwise the browser will perform its default behavior of scrolling the page downwards.
+**Action:** Always include `e.preventDefault()` in 'keydown' event listeners for 'Space' key activation on custom interactive frontend components.
