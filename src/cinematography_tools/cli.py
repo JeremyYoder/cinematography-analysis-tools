@@ -74,18 +74,37 @@ def cmd_analyze_video(args):
     palette_interval = max(1, expected_frames // 50)
 
     print("Step 1/2: In-Memory Streaming & Classification...")
+
+    from .predict import predict_images_batch
+
+    batch_size = 32
+    current_batch_images = []
+    current_batch_timestamps = []
+
+    def process_batch():
+        if not current_batch_images:
+            return
+
+        batch_results = predict_images_batch(model, current_batch_images)
+        for ts, res in zip(current_batch_timestamps, batch_results):
+            predictions_list.append({
+                "shot-type": res["shot_type"],
+                "prediction": res["confidence"],
+                "timestamp": ts,
+            })
+        current_batch_images.clear()
+        current_batch_timestamps.clear()
+
     for timestamp, frame_arr in stream_frames(video_path, args.sample_rate, args.max_frames):
         # frame_arr is rgb24 numpy array. Convert to PIL for predict pipeline
         img = Image.fromarray(frame_arr)
         
-        # Predict shot type
-        result = predict_image(model, img)
-        predictions_list.append({
-            "shot-type": result["shot_type"],
-            "prediction": result["confidence"],
-            "timestamp": timestamp,
-        })
+        current_batch_images.append(img)
+        current_batch_timestamps.append(timestamp)
         
+        if len(current_batch_images) >= batch_size:
+            process_batch()
+
         # Color extraction
         if frames_extracted % palette_interval == 0:
             pal = extract_palette(frame_arr, n_colors=args.colors)
@@ -95,6 +114,9 @@ def cmd_analyze_video(args):
             })
             
         frames_extracted += 1
+
+    # Process any remaining frames in the last partial batch
+    process_batch()
 
     if not predictions_list:
         print("No frames extracted. Exiting.")
