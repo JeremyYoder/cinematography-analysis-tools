@@ -1,3 +1,6 @@
 ## 2025-04-10 - CLI Developer Experience
 **Learning:** For command-line tools processing multiple files (like `get-preds.py`), printing a raw dump of files (e.g. `print(files)`) creates poor Developer Experience and pollutes the console, especially with large datasets. Additionally, lacking progress indicators during long synchronous operations makes the process opaque.
 **Action:** Replace raw file list dumps with summary counts (`Found X images`), ensure empty states are handled gracefully with early returns, and use simple `enumerate` loops to print clear progress indicators (`Processing idx/total`).
+## 2025-06-11 - Custom Interactive Elements Need Keyboard Support
+**Learning:** Creating custom interactive elements using `div`s (like the drag-and-drop file upload zone) completely removes keyboard accessibility out of the box. Users relying on Tab navigation cannot reach the element, and screen readers won't announce it as an interactive button.
+**Action:** When creating a custom interactive div, always add `role="button"`, `tabindex="0"`, a descriptive `aria-label`, visible `:focus-visible` styles, and keyboard event listeners (Enter and Space) to ensure full accessibility parity with a native `<button>`. Remember to call `e.preventDefault()` on Space to prevent page scrolling.
