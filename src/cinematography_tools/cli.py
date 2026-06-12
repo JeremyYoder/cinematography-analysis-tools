@@ -73,20 +73,33 @@ def cmd_analyze_video(args):
     expected_frames = int(info["duration"] * args.sample_rate)
     palette_interval = max(1, expected_frames // 50)
 
+    from .predict import predict_images_batch
+
     print("Step 1/2: In-Memory Streaming & Classification...")
+
+    batch_images = []
+    batch_timestamps = []
+
     for timestamp, frame_arr in stream_frames(video_path, args.sample_rate, args.max_frames):
         # frame_arr is rgb24 numpy array. Convert to PIL for predict pipeline
         img = Image.fromarray(frame_arr)
         
-        # Predict shot type
-        result = predict_image(model, img)
-        predictions_list.append({
-            "shot-type": result["shot_type"],
-            "prediction": result["confidence"],
-            "timestamp": timestamp,
-        })
+        batch_images.append(img)
+        batch_timestamps.append(timestamp)
         
-        # Color extraction
+        # Predict shot type in batches
+        if len(batch_images) >= args.batch_size:
+            results = predict_images_batch(model, batch_images)
+            for t, res in zip(batch_timestamps, results):
+                predictions_list.append({
+                    "shot-type": res["shot_type"],
+                    "prediction": res["confidence"],
+                    "timestamp": t,
+                })
+            batch_images = []
+            batch_timestamps = []
+
+        # Color extraction (still sequential but only runs sparsely)
         if frames_extracted % palette_interval == 0:
             pal = extract_palette(frame_arr, n_colors=args.colors)
             palettes.append({
@@ -95,6 +108,16 @@ def cmd_analyze_video(args):
             })
             
         frames_extracted += 1
+
+    # Flush remaining batch
+    if batch_images:
+        results = predict_images_batch(model, batch_images)
+        for t, res in zip(batch_timestamps, results):
+            predictions_list.append({
+                "shot-type": res["shot_type"],
+                "prediction": res["confidence"],
+                "timestamp": t,
+            })
 
     if not predictions_list:
         print("No frames extracted. Exiting.")
@@ -220,6 +243,7 @@ Examples:
     p_video.add_argument("--input", "-i", required=True, help="Path to video file")
     p_video.add_argument("--output", "-o", default="./analysis", help="Output directory (default: ./analysis)")
     p_video.add_argument("--sample-rate", "-r", type=float, default=2.0, help="Frames per second to sample (default: 2)")
+    p_video.add_argument("--batch-size", "-b", type=int, default=16, help="Batch size for inference (default: 16)")
     p_video.add_argument("--max-frames", type=int, default=None, help="Maximum frames to extract")
     p_video.add_argument("--colors", "-c", type=int, default=5, help="Colors per palette (default: 5)")
     p_video.add_argument("--model-path", "-m", default=None, help="Path to model directory")
