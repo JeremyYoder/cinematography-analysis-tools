@@ -122,14 +122,25 @@ def predict_batch(
     print(f"Found {len(files)} images to process.")
 
     results = []
-    for idx, file in enumerate(files):
-        print(f"Processing image {idx + 1}/{len(files)}...")
-        result = predict_image(model, file)
-        results.append({
-            "shot-type": result["shot_type"],
-            "prediction": result["confidence"],
-            "shot": str(file.relative_to(image_dir)),
-        })
+    batch_size = 32
+    for i in range(0, len(files), batch_size):
+        batch_files = files[i:i + batch_size]
+        print(f"Processing images {i + 1} to {min(i + batch_size, len(files))} of {len(files)}...")
+
+        # Open all images in batch
+        batch_imgs = []
+        for file in batch_files:
+            batch_imgs.append(Image.open(str(file)))
+
+        # Run batched inference
+        batch_preds = predict_images_batch(model, batch_imgs)
+
+        for j, file in enumerate(batch_files):
+            results.append({
+                "shot-type": batch_preds[j]["shot_type"],
+                "prediction": batch_preds[j]["confidence"],
+                "shot": str(file.relative_to(image_dir)),
+            })
 
     df = pd.DataFrame(results)
 
