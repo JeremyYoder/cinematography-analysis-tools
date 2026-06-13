@@ -44,7 +44,7 @@ def cmd_analyze_video(args):
     import pandas as pd
     from PIL import Image
     from .color import extract_palette
-    from .predict import predict_image
+    from .predict import predict_images_batch
     from .timeline import build_timeline, generate_summary, visualize_timeline
     from .utils import ensure_directory
     from .video import stream_frames, get_video_info
@@ -74,17 +74,29 @@ def cmd_analyze_video(args):
     palette_interval = max(1, expected_frames // 50)
 
     print("Step 1/2: In-Memory Streaming & Classification...")
+
+    batch_frames = []
+    batch_timestamps = []
+    batch_size = 32
+
     for timestamp, frame_arr in stream_frames(video_path, args.sample_rate, args.max_frames):
         # frame_arr is rgb24 numpy array. Convert to PIL for predict pipeline
         img = Image.fromarray(frame_arr)
         
-        # Predict shot type
-        result = predict_image(model, img)
-        predictions_list.append({
-            "shot-type": result["shot_type"],
-            "prediction": result["confidence"],
-            "timestamp": timestamp,
-        })
+        batch_frames.append(img)
+        batch_timestamps.append(timestamp)
+
+        if len(batch_frames) >= batch_size:
+            # Predict shot type in batch
+            results = predict_images_batch(model, batch_frames)
+            for res, ts in zip(results, batch_timestamps):
+                predictions_list.append({
+                    "shot-type": res["shot_type"],
+                    "prediction": res["confidence"],
+                    "timestamp": ts,
+                })
+            batch_frames.clear()
+            batch_timestamps.clear()
         
         # Color extraction
         if frames_extracted % palette_interval == 0:
@@ -95,6 +107,16 @@ def cmd_analyze_video(args):
             })
             
         frames_extracted += 1
+
+    # Process remaining frames
+    if batch_frames:
+        results = predict_images_batch(model, batch_frames)
+        for res, ts in zip(results, batch_timestamps):
+            predictions_list.append({
+                "shot-type": res["shot_type"],
+                "prediction": res["confidence"],
+                "timestamp": ts,
+            })
 
     if not predictions_list:
         print("No frames extracted. Exiting.")
