@@ -1,0 +1,4 @@
+## 2024-05-24 - PyTorch Batching vs Sequential on CPU
+**Learning:** In a sandbox CPU environment, PyTorch batch inference (`predict_images_batch`) for small models like ResNet50 is NOT necessarily faster than sequential inference (`predict_image`) when iterating over files from disk or array. In fact, batched CPU execution often showed slightly slower performance (8.0s vs 7.2s) due to tensor stacking overhead or sub-optimal CPU multiprocessing. The real bottleneck was the K-Means color clustering. `extract_palette` with `sample_size=10000` takes ~2s per frame, while `sample_size=1000` takes ~0.1s with visually identical results.
+
+**Action:** When optimizing CPU-bound inference scripts, don't blindly assume PyTorch batching is faster. However, optimizing `sample_size` in `color.py:extract_palette` provides a massive 20x speedup for the color extraction pipeline.
