@@ -1,3 +1,6 @@
 ## 2025-04-10 - CLI Developer Experience
 **Learning:** For command-line tools processing multiple files (like `get-preds.py`), printing a raw dump of files (e.g. `print(files)`) creates poor Developer Experience and pollutes the console, especially with large datasets. Additionally, lacking progress indicators during long synchronous operations makes the process opaque.
 **Action:** Replace raw file list dumps with summary counts (`Found X images`), ensure empty states are handled gracefully with early returns, and use simple `enumerate` loops to print clear progress indicators (`Processing idx/total`).
+## 2024-06-14 - Custom Interactive Elements Accessibility
+**Learning:** For custom interactive elements like `div` drop zones to be fully keyboard and screen-reader accessible, they require explicit roles (`role="button"`), focusability (`tabindex="0"`), keyboard event listeners (for 'Enter' and 'Space'), and clear `:focus-visible` CSS pseudo-class styling. Dynamically updated containers need `aria-live="polite"` for screen readers.
+**Action:** Always implement these four requirements (role, tabindex, keydown, focus-visible) when converting generic HTML elements into interactive controls.
