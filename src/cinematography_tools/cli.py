@@ -180,7 +180,17 @@ def cmd_palette(args):
             json.dump(result, f, indent=2)
         print(f"✅ Palettes saved to {args.output}")
     else:
-        print(json.dumps(result, indent=2))
+        results_to_print = [result] if isinstance(result, dict) and "palette" in result else result
+        for res in results_to_print:
+            print(f"\n🎨 Extracted Palette for {res.get('file', 'image')}:")
+            print("-" * 65)
+            for c in res.get('palette', []):
+                r, g, b = c['rgb']
+                hex_val = c['hex']
+                pct = c['percentage']
+                color_block = f"\033[48;2;{r};{g};{b}m    \033[0m"
+                print(f"{color_block} {hex_val:7s} | RGB: {r:3d}, {g:3d}, {b:3d} | LAB: {c['lab'][0]:5.1f}, {c['lab'][1]:5.1f}, {c['lab'][2]:5.1f} | {pct:5.1f}%")
+            print("-" * 65)
 
 
 def main():
