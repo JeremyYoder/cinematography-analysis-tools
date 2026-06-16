@@ -7,6 +7,7 @@ Exposes REST API endpoints for predicting shot types and extracting color palett
 from __future__ import annotations
 
 import io
+import os
 from fastapi import FastAPI, File, UploadFile, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image
@@ -24,7 +25,7 @@ app = FastAPI(
 # Allow CORS for external web dashboards (e.g. Adobe Premiere extensions)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=os.getenv("CORS_ORIGINS", "*").split(","),
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -49,6 +50,8 @@ async def api_predict_image(file: UploadFile = File(...)):
     """Predict the cinematic shot type from an uploaded image in-memory."""
     if not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="File must be an image.")
+    if (getattr(file, "size", None) or 0) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="File size exceeds maximum allowed size of 10MB.")
 
     try:
         contents = await file.read()
@@ -66,6 +69,8 @@ async def api_extract_colors(colors: int = 5, file: UploadFile = File(...)):
     """Extract a dominant CIELAB Color Palette from an image in-memory."""
     if not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="File must be an image.")
+    if (getattr(file, "size", None) or 0) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="File size exceeds maximum allowed size of 10MB.")
 
     try:
         contents = await file.read()
