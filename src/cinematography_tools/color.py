@@ -126,14 +126,18 @@ def extract_palette(
 
     if isinstance(image, (Path, str)):
         img = Image.open(str(image)).convert("RGB")
-        pixels = np.array(img).reshape(-1, 3)
     elif isinstance(image, Image.Image):
-        pixels = np.array(image.convert("RGB")).reshape(-1, 3)
+        img = image.convert("RGB")
     else:
-        # Assume numpy array
-        pixels = np.asarray(image).reshape(-1, 3)
+        # Assume numpy array, convert to PIL for fast resizing
+        img = Image.fromarray(np.asarray(image))
 
-    # Subsample for performance
+    # Fast downscale before numpy conversion to save memory/CPU
+    # A 150x150 image has 22,500 pixels max, which is fast to cluster
+    img.thumbnail((150, 150), Image.Resampling.BILINEAR)
+    pixels = np.array(img).reshape(-1, 3)
+
+    # Subsample for performance if still larger than sample_size
     if len(pixels) > sample_size:
         indices = np.random.choice(len(pixels), sample_size, replace=False)
         pixels = pixels[indices]
