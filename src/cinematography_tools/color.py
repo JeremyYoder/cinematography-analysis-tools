@@ -12,6 +12,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+import math
+
 import numpy as np
 from PIL import Image
 
@@ -126,12 +128,19 @@ def extract_palette(
 
     if isinstance(image, (Path, str)):
         img = Image.open(str(image)).convert("RGB")
-        pixels = np.array(img).reshape(-1, 3)
     elif isinstance(image, Image.Image):
-        pixels = np.array(image.convert("RGB")).reshape(-1, 3)
+        img = image.convert("RGB")
     else:
-        # Assume numpy array
+        img = None
         pixels = np.asarray(image).reshape(-1, 3)
+
+    if img is not None:
+        current_pixels = img.width * img.height
+        if current_pixels > sample_size:
+            scale = math.sqrt(sample_size / current_pixels)
+            target_size = (max(1, int(img.width * scale)), max(1, int(img.height * scale)))
+            img.thumbnail(target_size, Image.Resampling.BILINEAR)
+        pixels = np.array(img).reshape(-1, 3)
 
     # Subsample for performance
     if len(pixels) > sample_size:
