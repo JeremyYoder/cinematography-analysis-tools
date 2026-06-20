@@ -1,0 +1,3 @@
+## 2024-05-18 - Optimize Image Array Conversion
+**Learning:** Converting large `PIL.Image` objects directly into full-resolution NumPy arrays (e.g., `np.array(img)`) causes massive memory allocation and CPU spikes, even if the array is immediately subsetted or sampled afterwards.
+**Action:** When only a subset of pixels is needed (like for K-Means clustering in `extract_palette`), always downsample the image first using PIL's `.thumbnail()` method to a sensible maximum dimension before calling `np.array()`. This pushes the resizing operation down to PIL's highly optimized C-level code, significantly improving performance and reducing memory footprint.
