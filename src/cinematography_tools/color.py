@@ -126,9 +126,20 @@ def extract_palette(
 
     if isinstance(image, (Path, str)):
         img = Image.open(str(image)).convert("RGB")
-        pixels = np.array(img).reshape(-1, 3)
     elif isinstance(image, Image.Image):
-        pixels = np.array(image.convert("RGB")).reshape(-1, 3)
+        img = image.convert("RGB")
+    else:
+        img = None
+
+    if img is not None:
+        # Resize image using thumbnail before converting to numpy array
+        # This dramatically reduces memory allocation and CPU time for large images
+        num_pixels = img.width * img.height
+        if num_pixels > sample_size:
+            scale = (sample_size / num_pixels) ** 0.5
+            max_dim = int(max(img.width, img.height) * scale)
+            img.thumbnail((max_dim, max_dim))
+        pixels = np.array(img).reshape(-1, 3)
     else:
         # Assume numpy array
         pixels = np.asarray(image).reshape(-1, 3)
