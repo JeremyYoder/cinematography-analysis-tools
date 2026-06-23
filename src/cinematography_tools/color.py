@@ -126,12 +126,19 @@ def extract_palette(
 
     if isinstance(image, (Path, str)):
         img = Image.open(str(image)).convert("RGB")
-        pixels = np.array(img).reshape(-1, 3)
     elif isinstance(image, Image.Image):
-        pixels = np.array(image.convert("RGB")).reshape(-1, 3)
+        img = image.convert("RGB")
     else:
-        # Assume numpy array
+        img = None
         pixels = np.asarray(image).reshape(-1, 3)
+
+    if img is not None:
+        if img.width * img.height > sample_size:
+            aspect_ratio = img.width / img.height
+            new_height = max(1, int(np.sqrt(sample_size / aspect_ratio)))
+            new_width = max(1, int(new_height * aspect_ratio))
+            img.thumbnail((new_width, new_height), resample=Image.Resampling.NEAREST)
+        pixels = np.array(img).reshape(-1, 3)
 
     # Subsample for performance
     if len(pixels) > sample_size:
