@@ -73,10 +73,16 @@ h1 {
     overflow: hidden;
 }
 
-.upload-card:hover {
+.upload-card:hover,
+.upload-card:focus-visible {
     border-color: var(--accent-color);
     background: rgba(124, 77, 255, 0.05);
     transform: translateY(-4px);
+    outline: none;
+}
+
+.upload-card:focus-visible {
+    box-shadow: 0 0 0 2px var(--bg-color), 0 0 0 4px var(--accent-color);
 }
 
 .upload-card.drag-over {
