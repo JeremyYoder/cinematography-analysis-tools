@@ -1,0 +1,3 @@
+## 2024-06-24 - Optimize Color Palette Extraction
+**Learning:** Extracting color palettes directly from full-resolution arrays using random subsampling is memory-intensive and slow because of full array allocations and conversions. Downsampling PIL images first with nearest-neighbor resampling before converting to numpy drastically cuts processing time without artificial color interpolation.
+**Action:** Use PIL's `Image.thumbnail` with `Image.Resampling.NEAREST` using mathematically calculated dimensions based on the target `sample_size` before numpy conversions to optimize pixel sampling logic.
