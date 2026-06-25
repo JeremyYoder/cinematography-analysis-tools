@@ -21,10 +21,12 @@ app = FastAPI(
     version="1.0.0",
 )
 
+import os
+
 # Allow CORS for external web dashboards (e.g. Adobe Premiere extensions)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[origin.strip() for origin in os.environ.get("CORS_ORIGINS", "*").split(",")],
     allow_methods=["*"],
     allow_headers=["*"],
 )
