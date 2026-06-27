@@ -16,7 +16,7 @@
         </header>
 
         <main>
-            <div class="upload-card" id="drop-zone">
+            <div class="upload-card" id="drop-zone" role="button" tabindex="0" aria-label="Upload an image file">
                 <div class="loading-overlay" id="loader">
                     <div class="spinner"></div>
                 </div>
@@ -28,7 +28,7 @@
                 <input type="file" id="file-input" accept="image/*">
             </div>
 
-            <div class="results-container" id="results">
+            <div class="results-container" id="results" aria-live="polite">
                 <div class="preview-box">
                     <img id="preview-img" alt="Preview">
                 </div>
