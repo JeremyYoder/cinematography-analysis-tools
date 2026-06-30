@@ -1,3 +1,6 @@
 ## 2025-04-10 - CLI Developer Experience
 **Learning:** For command-line tools processing multiple files (like `get-preds.py`), printing a raw dump of files (e.g. `print(files)`) creates poor Developer Experience and pollutes the console, especially with large datasets. Additionally, lacking progress indicators during long synchronous operations makes the process opaque.
 **Action:** Replace raw file list dumps with summary counts (`Found X images`), ensure empty states are handled gracefully with early returns, and use simple `enumerate` loops to print clear progress indicators (`Processing idx/total`).
+## 2025-04-10 - Custom File Upload Areas
+**Learning:** Custom file upload areas (like `div` elements functioning as drop zones) are completely invisible to keyboard users and screen readers by default. Adding `tabindex="0"`, `role="button"`, and an `aria-label` makes them discoverable, but a visible focus outline (e.g., `:focus-visible`) and a keyboard event listener (to handle 'Enter' and 'Space') are essential to make them functional.
+**Action:** Always test custom interactive elements using only the keyboard. When building custom file inputs, ensure they mimic native `<button>` behavior for keyboard and screen reader users.
