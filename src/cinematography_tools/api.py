@@ -7,6 +7,8 @@ Exposes REST API endpoints for predicting shot types and extracting color palett
 from __future__ import annotations
 
 import io
+import os
+import logging
 from fastapi import FastAPI, File, UploadFile, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image
@@ -15,6 +17,8 @@ from .model import load_model
 from .predict import predict_image
 from .color import extract_palette
 
+logger = logging.getLogger(__name__)
+
 app = FastAPI(
     title="Cinematography Analysis API",
     description="Zero-IO REST API for Shot Type Classification and CIELAB Color Palettes",
@@ -22,10 +26,14 @@ app = FastAPI(
 )
 
 # Allow CORS for external web dashboards (e.g. Adobe Premiere extensions)
+# Read allowed origins from environment variable to prevent overly permissive CORS
+allowed_origins = os.environ.get("CORS_ORIGINS", "").split(",")
+origins = [origin.strip() for origin in allowed_origins if origin.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
+    allow_origins=origins if origins else ["http://localhost:8000"],
+    allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
 
@@ -50,6 +58,10 @@ async def api_predict_image(file: UploadFile = File(...)):
     if not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="File must be an image.")
 
+    file_size = getattr(file, "size", None) or 0
+    if file_size > 10 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="File too large. Maximum size is 10MB.")
+
     try:
         contents = await file.read()
         img = Image.open(io.BytesIO(contents)).convert("RGB")
@@ -58,7 +70,8 @@ async def api_predict_image(file: UploadFile = File(...)):
         return result
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.error(f"Image prediction failed: {e}")
+        raise HTTPException(status_code=500, detail="An internal server error occurred while processing the image.")
 
 
 @app.post("/predict/colors")
@@ -66,6 +79,10 @@ async def api_extract_colors(colors: int = 5, file: UploadFile = File(...)):
     """Extract a dominant CIELAB Color Palette from an image in-memory."""
     if not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="File must be an image.")
+
+    file_size = getattr(file, "size", None) or 0
+    if file_size > 10 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="File too large. Maximum size is 10MB.")
 
     try:
         contents = await file.read()
@@ -75,7 +92,8 @@ async def api_extract_colors(colors: int = 5, file: UploadFile = File(...)):
         return {"file": "api-upload", "palette": palette}
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.error(f"Color extraction failed: {e}")
+        raise HTTPException(status_code=500, detail="An internal server error occurred while extracting colors.")
 
 
 def serve(host: str = "127.0.0.1", port: int = 8000):
