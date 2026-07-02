@@ -1,0 +1,3 @@
+## 2025-02-12 - Resizing before NumPy conversion for color extraction
+**Learning:** Converting large, high-resolution images (like 1920x1080) directly into a numpy array for color clustering is incredibly expensive in terms of both memory and CPU, even if we sub-sample the array later.
+**Action:** When extracting a subset of pixels for color analysis (like KMeans), resize the PIL image to approximately the required sample size *before* converting it to a numpy array. Use `image.copy()` to avoid mutating the original image in place, and importantly, use `Image.Resampling.NEAREST` when scaling down to avoid artificial color interpolation.
