@@ -125,9 +125,17 @@ def extract_palette(
     from sklearn.cluster import KMeans
 
     if isinstance(image, (Path, str)):
-        img = Image.open(str(image)).convert("RGB")
-        pixels = np.array(img).reshape(-1, 3)
-    elif isinstance(image, Image.Image):
+        image = Image.open(str(image))
+
+    if isinstance(image, Image.Image):
+        # OPTIMIZATION: resize PIL image before converting to numpy array
+        if image.width * image.height > sample_size:
+            aspect_ratio = image.width / image.height
+            new_height = int(np.sqrt(sample_size / aspect_ratio))
+            new_width = int(new_height * aspect_ratio)
+            # NEAREST avoids artificial color interpolation
+            image = image.copy()
+            image.thumbnail((new_width, new_height), resample=Image.Resampling.NEAREST)
         pixels = np.array(image.convert("RGB")).reshape(-1, 3)
     else:
         # Assume numpy array
