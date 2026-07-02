@@ -126,17 +126,25 @@ def extract_palette(
 
     if isinstance(image, (Path, str)):
         img = Image.open(str(image)).convert("RGB")
-        pixels = np.array(img).reshape(-1, 3)
     elif isinstance(image, Image.Image):
-        pixels = np.array(image.convert("RGB")).reshape(-1, 3)
+        img = image.convert("RGB")
+    else:
+        img = None
+
+    if img is not None:
+        width, height = img.size
+        if width * height > sample_size:
+            aspect_ratio = width / height
+            new_height = max(1, int(np.sqrt(sample_size / aspect_ratio)))
+            new_width = max(1, int(new_height * aspect_ratio))
+            img.thumbnail((new_width, new_height), resample=Image.Resampling.NEAREST)
+        pixels = np.array(img).reshape(-1, 3)
     else:
         # Assume numpy array
         pixels = np.asarray(image).reshape(-1, 3)
-
-    # Subsample for performance
-    if len(pixels) > sample_size:
-        indices = np.random.choice(len(pixels), sample_size, replace=False)
-        pixels = pixels[indices]
+        if len(pixels) > sample_size:
+            indices = np.random.choice(len(pixels), sample_size, replace=False)
+            pixels = pixels[indices]
 
     # Convert to CIELAB for perceptually uniform clustering
     lab_pixels = rgb_to_lab(pixels)
