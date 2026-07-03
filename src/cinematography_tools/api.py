@@ -21,10 +21,16 @@ app = FastAPI(
     version="1.0.0",
 )
 
-# Allow CORS for external web dashboards (e.g. Adobe Premiere extensions)
+import os
+
+# Allow CORS for external web dashboards; configure via environment for security
+cors_origins = os.environ.get("CORS_ORIGINS", "").split(",") if os.environ.get("CORS_ORIGINS") else []
+if not cors_origins:
+    cors_origins = ["http://localhost", "http://localhost:8000", "http://127.0.0.1", "http://127.0.0.1:8000"]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=cors_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -47,8 +53,12 @@ def read_root():
 @app.post("/predict/image")
 async def api_predict_image(file: UploadFile = File(...)):
     """Predict the cinematic shot type from an uploaded image in-memory."""
-    if not file.content_type.startswith("image/"):
+    if not file.content_type or not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="File must be an image.")
+
+    file_size = (getattr(file, "size", None) or 0)
+    if file_size > 10 * 1024 * 1024:  # 10 MB limit
+        raise HTTPException(status_code=413, detail="File too large. Maximum size is 10MB.")
 
     try:
         contents = await file.read()
@@ -64,8 +74,12 @@ async def api_predict_image(file: UploadFile = File(...)):
 @app.post("/predict/colors")
 async def api_extract_colors(colors: int = 5, file: UploadFile = File(...)):
     """Extract a dominant CIELAB Color Palette from an image in-memory."""
-    if not file.content_type.startswith("image/"):
+    if not file.content_type or not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="File must be an image.")
+
+    file_size = (getattr(file, "size", None) or 0)
+    if file_size > 10 * 1024 * 1024:  # 10 MB limit
+        raise HTTPException(status_code=413, detail="File too large. Maximum size is 10MB.")
 
     try:
         contents = await file.read()
