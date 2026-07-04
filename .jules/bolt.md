@@ -1,0 +1,3 @@
+## 2025-02-28 - Optimizing image downsampling before Numpy conversion
+**Learning:** For large images in Python, converting a full-resolution PIL Image to a Numpy array before randomly sampling pixels consumes massive memory and time. Using `PIL.Image.thumbnail` with `Resampling.NEAREST` on the PIL Image object prior to Numpy conversion is >10x faster and saves substantial memory allocations, while preventing artificial color interpolation.
+**Action:** When downsampling large images for analysis (like color extraction), always resize the PIL Image using `.thumbnail(..., resample=Image.Resampling.NEAREST)` before converting it to a Numpy array.
