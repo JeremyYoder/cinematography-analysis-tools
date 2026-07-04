@@ -44,11 +44,15 @@ def read_root():
     return {"status": "online", "model_loaded": model is not None}
 
 
+MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
+
 @app.post("/predict/image")
 async def api_predict_image(file: UploadFile = File(...)):
     """Predict the cinematic shot type from an uploaded image in-memory."""
     if not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="File must be an image.")
+    if (getattr(file, "size", None) or 0) > MAX_FILE_SIZE:
+        raise HTTPException(status_code=413, detail="File too large. Maximum size is 10MB.")
 
     try:
         contents = await file.read()
@@ -58,7 +62,7 @@ async def api_predict_image(file: UploadFile = File(...)):
         return result
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="An internal server error occurred.")
 
 
 @app.post("/predict/colors")
@@ -66,6 +70,8 @@ async def api_extract_colors(colors: int = 5, file: UploadFile = File(...)):
     """Extract a dominant CIELAB Color Palette from an image in-memory."""
     if not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="File must be an image.")
+    if (getattr(file, "size", None) or 0) > MAX_FILE_SIZE:
+        raise HTTPException(status_code=413, detail="File too large. Maximum size is 10MB.")
 
     try:
         contents = await file.read()
@@ -75,7 +81,7 @@ async def api_extract_colors(colors: int = 5, file: UploadFile = File(...)):
         return {"file": "api-upload", "palette": palette}
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="An internal server error occurred.")
 
 
 def serve(host: str = "127.0.0.1", port: int = 8000):
