@@ -1,0 +1,3 @@
+## 2025-03-09 - Performance: Downsampling large images before NumPy conversion
+**Learning:** When preparing large images (e.g., 4K resolution) for color-sensitive clustering or analysis, loading the entire image and converting it to a NumPy array prior to subsampling causes massive memory spikes and huge processing overhead. Subsampling the array *after* conversion does not mitigate the initial conversion cost.
+**Action:** Always resize PIL images using `.thumbnail(..., resample=Image.Resampling.NEAREST)` *before* converting them to a NumPy array. This drastically reduces the array allocation size. Use `NEAREST` resampling to strictly sample existing colors and prevent artificial color interpolation (which happens with bicubic).
