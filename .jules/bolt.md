@@ -1,0 +1,3 @@
+## 2025-07-05 - Fast Downsampling for Color Analysis
+**Learning:** When applying color clustering (e.g. K-Means) to large image arrays, converting a huge PIL image to a NumPy array only to randomly subsample it later is very expensive. Resizing the image via PIL's `.thumbnail()` with `NEAREST` resampling before converting it to NumPy significantly reduces memory allocations and conversion time while preventing artificial color interpolation.
+**Action:** Always resize PIL images using `Image.Resampling.NEAREST` based on the target sample size before generating full pixel arrays for color palette analysis.
