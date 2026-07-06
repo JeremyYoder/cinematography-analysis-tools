@@ -74,7 +74,9 @@ def classify_image(image):
         return labels, image, info
 
     except Exception as exc:
-        return {}, image, f"⚠️ Error: {exc}"
+        import logging
+        logging.error(f"Classification error: {exc}", exc_info=True)
+        return {}, image, "⚠️ Error: Internal classification failure."
 
     finally:
         temp_path.unlink(missing_ok=True)
@@ -299,9 +301,9 @@ def analyze_video_ui(video_path, sample_rate, n_colors, mode_name):
         return fig_timeline, fig_rhythm, fig_dist, fig_scope, gamut_html, stats_html
 
     except Exception as exc:
-        import traceback
-        error_msg = f"⚠️ Analysis failed: {exc}\n{traceback.format_exc()}"
-        return [None] * 5 + [error_msg]
+        import logging
+        logging.error(f"Analysis failed: {exc}", exc_info=True)
+        return [None] * 5 + ["⚠️ Analysis failed due to an internal error."]
 
 
 def update_ui_estimate(video_path, fps, mode_name):
